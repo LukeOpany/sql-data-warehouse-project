@@ -1,0 +1,30 @@
+# macOS system files
+.DS_Store
+._*
+
+# Windows system files
+Thumbs.db
+Desktop.ini
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Local editor settings
+.vscode/
+.idea/
+
+# SQL Server database files
+*.mdf
+*.ndf
+*.ldf
+
+# Database backups
+*.bak
+*.trn
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
