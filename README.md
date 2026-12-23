@@ -35,6 +35,8 @@ The planned reporting model uses `gold.fact_sales` for sales transactions, `gold
 
 ## Run SQL Server locally on macOS
 
+See the [macOS setup and troubleshooting guide](00_setup/mac-docker/README.md) for VS Code connection settings, CSV verification and recovery steps.
+
 Start Docker Desktop. From the project root, run the following commands for a new setup.
 
 ```bash
