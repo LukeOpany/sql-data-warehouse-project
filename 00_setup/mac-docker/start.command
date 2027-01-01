@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Double-click this file on a Mac. It starts SQL Server in Docker for the Data Warehouse project.
-# Inside SQL Server, this package sits at C:\sql\dwh_project\ (SQL Server on Linux reads C:\ as /), so the scripts run as in the videos.
+# SQL Server reads the CSV copies under /sql/dwh_project/01_datasets in Docker.
 CONTAINER="sql-dwh-project"
 PKG="dwh_project"
 
@@ -52,7 +52,19 @@ docker exec -u root "$TARGET" mkdir -p "/sql/$PKG"
 docker cp "$PKG_DIR/01_datasets" "$TARGET:/sql/$PKG/" 2>/dev/null || for d in "$PKG_DIR/01_datasets"; do docker cp "$d" "$TARGET:/sql/$PKG/"; done
 docker exec -u root "$TARGET" chown -R mssql:root /sql
 
-print -r -- 'Ready. The datasets are where the scripts look: C:\sql\dwh_project\01_datasets\'
+# BULK INSERT can skip a final row ending in an empty field without CRLF.
+# Add a terminator only to unterminated copies inside the container.
+docker exec -u mssql "$TARGET" sh -c '
+set -eu
+for file in /sql/dwh_project/01_datasets/source_*/*.csv; do
+    [ -s "$file" ] || exit 1
+    if [ -n "$(tail -c 1 "$file")" ]; then
+        printf "\r\n" >> "$file"
+    fi
+done
+' || { echo "Could not prepare CSV line endings."; exit 1; }
+
+print -r -- 'Ready. CSV files are under /sql/dwh_project/01_datasets/'
 echo "Run 03_scripts/init_database.sql first, then build the warehouse like in the project."
 echo "----------------------------------------"
 echo "SQL Server connection details"
