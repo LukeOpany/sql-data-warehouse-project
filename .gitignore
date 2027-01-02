@@ -31,3 +31,9 @@ Desktop.ini
 
 # Local sample inputs (provided separately)
 /01_datasets/
+
+# Local course material and working notes
+/00_setup/SETUP GUIDE - read me first.pdf
+/02_docs/Project_Notes_Sketches.pdf
+/02_docs/SQL_Warehouse_Project_Guide.docx
+/02_docs/data_layers.pdf
