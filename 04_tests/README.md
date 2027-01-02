@@ -12,6 +12,12 @@ It installs the database and Bronze objects, imports the files, runs the six pro
 
 A missing input, SQL error or mandatory quality failure stops the run. Review rows are nonblocking. The script stops the disposable container in a finally block and Docker removes it. After an abrupt machine shutdown, check the printed container ID before stopping any leftover instance.
 
+## Sample regression checks
+
+After Gold validation the verifier runs [sample_baseline.sql](sample_baseline.sql). It compares customer, product, sales line and distinct order counts, recorded revenue, undated lines and missing amounts against the published sample. A mismatch prints the expected and actual values and stops the test.
+
+For a different extract, run `python3 04_tests/verify_rebuild.py --skip-baseline`. The layer checks and analyses still run.
+
 ## Manual release checks
 
 - Run `zsh -n 00_setup/mac-docker/start.command` and `docker compose -f 00_setup/mac-docker/docker-compose.yml config --quiet` with the local configuration in place.

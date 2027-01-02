@@ -1,4 +1,5 @@
 """Rebuild the warehouse from local CSVs in a disposable, isolated SQL Server."""
+import argparse
 import os
 from pathlib import Path
 import secrets
@@ -22,6 +23,10 @@ def docker(*args, data=None, env=None, check=True):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skip-baseline", action="store_true",
+                        help="Skip published sample totals for a different extract")
+    args = parser.parse_args()
     for name in FILES:
         path = ROOT / "01_datasets" / name
         if not path.is_file():
@@ -76,6 +81,8 @@ def main():
         run("04_tests/quality_checks_silver.sql")
         run("03_scripts/gold/ddl_gold.sql")
         run("04_tests/quality_checks_gold.sql")
+        if not args.skip_baseline:
+            run("04_tests/sample_baseline.sql")
         for path in sorted((ROOT / "03_scripts/analysis").glob("*.sql")):
             run(path.relative_to(ROOT))
         print("Clean rebuild passed. Review exceptions separately.")
