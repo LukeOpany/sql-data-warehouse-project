@@ -59,4 +59,4 @@ The key labels describe expected relationships. [Gold validation](../04_tests/qu
 - **Orders.** The source has no line number. Count distinct order numbers for orders, sum quantities for units and sum recorded sales amounts for revenue. One order may span categories, so recalculate order counts at each level.
 - **Missing values.** Retain NULL dates and amounts. Keep unknown countries and categories under `n/a`. Report missing amounts separately.
 
-See the [catalogue](data_catalog.md) for SQL types and a working query. The [original teaching diagram](data_model.png) by Baraa Khatib Salkini repeats country, omits create_date and shows a price-times-quantity calculation. The implemented [views](../03_scripts/gold/ddl_gold.sql) preserve the recorded amount instead.
+See the [catalogue](data_catalog.md) for SQL types and a working query. The [model diagram](data_model.png) shows the columns exposed by the [Gold views](../03_scripts/gold/ddl_gold.sql). Sales amounts come directly from Silver.
