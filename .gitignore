@@ -28,3 +28,6 @@ Desktop.ini
 *.log
 *.tmp
 *.temp
+
+# Local sample inputs (provided separately)
+/01_datasets/

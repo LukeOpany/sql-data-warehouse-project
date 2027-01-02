@@ -78,7 +78,9 @@ docker exec -u mssql sql-dwh-project sh -c 'sha256sum /sql/dwh_project/01_datase
 
 Expect six filenames with checksums and no read errors. Copying files makes them accessible for a later import. It does not create tables or load rows.
 
-**Stop here for setup.** The reference script `03_scripts/init_database.sql` mentioned by the launcher drops an existing `DataWarehouse` database. Review it before running it.
+Use CSVs with a header and CRLF record separators. The launcher adds the final CRLF to an unterminated container copy, so its checksum can differ from the original. It leaves the local files untouched.
+
+Continue with the [warehouse walkthrough](../../README.md#build-the-warehouse). The [initialization script](../../03_scripts/init_database.sql) creates missing objects and preserves existing data. Running the Bronze or Silver load procedure replaces the corresponding layer in a transaction.
 
 ## Troubleshooting
 
@@ -88,7 +90,7 @@ Expect six filenames with checksums and no read errors. Copying files makes them
 | Port 1433 is already in use | Run `docker ps --filter publish=1433` to identify the container before changing anything. |
 | Login timeout during startup | Check the SQL logs for readiness, then retry. The launcher retries automatically. |
 | Login failed for user `sa` | Confirm the current SQL password in VS Code and `.env`. Editing the file alone cannot reset an existing SQL login. After correcting the file, run `docker compose up -d sql` again. |
-| No such file or directory under `/sql/dwh_project` | Run `ls -R ../../01_datasets` on the Mac. If all six files are present, rerun step 4. The launcher can print “Ready” even when a copy fails. |
+| No such file or directory under `/sql/dwh_project` | Run `ls -R ../../01_datasets` on the Mac. If all six files are present, rerun step 4. |
 
 ## Stop and resume
 

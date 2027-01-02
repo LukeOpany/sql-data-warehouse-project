@@ -4,7 +4,7 @@
 CONTAINER="sql-dwh-project"
 PKG="dwh_project"
 
-cd "$(dirname "$0")"
+cd "$(dirname "$0")" || exit 1
 PKG_DIR="$(cd ../.. && pwd)"
 PATH="/Applications/Docker.app/Contents/Resources/bin:/usr/local/bin:$PATH"
 pause() { echo; read -k 1 -s "?Press any key to close."; echo; }
@@ -47,22 +47,36 @@ if ! sql "SELECT 1" >/dev/null; then
   pause; exit 1
 fi
 
-# Put the package files where the scripts look.
-docker exec -u root "$TARGET" mkdir -p "/sql/$PKG"
-docker cp "$PKG_DIR/01_datasets" "$TARGET:/sql/$PKG/" 2>/dev/null || for d in "$PKG_DIR/01_datasets"; do docker cp "$d" "$TARGET:/sql/$PKG/"; done
-docker exec -u root "$TARGET" chown -R mssql:root /sql
+# Check all six local files before replacing any container copies.
+files=(
+    source_crm/cust_info.csv source_crm/prd_info.csv source_crm/sales_details.csv
+    source_erp/CUST_AZ12.csv source_erp/LOC_A101.csv source_erp/PX_CAT_G1V2.csv
+)
+for file in "${files[@]}"; do
+    [[ -s "$PKG_DIR/01_datasets/$file" ]] || {
+        echo "Missing or empty CSV: 01_datasets/$file"
+        exit 1
+    }
+done
+dest="/sql/$PKG/01_datasets"
+docker exec -u root "$TARGET" mkdir -p "$dest/source_crm" "$dest/source_erp" || exit 1
+for file in "${files[@]}"; do
+    docker cp "$PKG_DIR/01_datasets/$file" "$TARGET:$dest/$file" || exit 1
+    docker exec -u root "$TARGET" chown mssql:root "$dest/$file" || exit 1
+done
 
 # BULK INSERT can skip a final row ending in an empty field without CRLF.
 # Add a terminator only to unterminated copies inside the container.
 docker exec -u mssql "$TARGET" sh -c '
 set -eu
-for file in /sql/dwh_project/01_datasets/source_*/*.csv; do
+for name in "$@"; do
+    file="/sql/dwh_project/01_datasets/$name"
     [ -s "$file" ] || exit 1
     if [ -n "$(tail -c 1 "$file")" ]; then
         printf "\r\n" >> "$file"
     fi
 done
-' || { echo "Could not prepare CSV line endings."; exit 1; }
+' sh "${files[@]}" || { echo "Could not prepare CSV line endings."; exit 1; }
 
 print -r -- 'Ready. CSV files are under /sql/dwh_project/01_datasets/'
 echo "Run 03_scripts/init_database.sql first, then build the warehouse like in the project."
