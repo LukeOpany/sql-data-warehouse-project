@@ -35,7 +35,11 @@ Bronze and Silver each use a transactional full refresh. Gold views read Silver 
 
 Use Docker Desktop, SQL Server 2022 and a SQL client that understands `GO`, such as VS Code with Microsoft's MSSQL extension. Follow the [macOS Docker guide](00_setup/mac-docker/README.md) to configure a local password, start the service and verify the connection. Keep `.env` local.
 
-**The source CSVs are supplied separately.** A checkout alone supports the connection test and documentation. For a full rebuild, place the original sample files under `01_datasets/` at the repository root. File names are case-sensitive inside Docker. Use headers and CRLF record separators.
+**Download the [reference ZIP](https://github.com/DataWithBaraa/sql-data-warehouse-project/archive/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7.zip)** and extract it outside this repository. Copy only the [01_datasets folder](https://github.com/DataWithBaraa/sql-data-warehouse-project/tree/aabd4928845a6a7c6f96de2e4b0832d6d2e07ab7/01_datasets) into the project root. Keep existing inputs separate if you already have a different extract.
+
+From the project root on macOS, run `shasum -a 256 -c 02_docs/sample.sha256`. Expect six `OK` results. A mismatch can indicate a different extract or changed line endings.
+
+A checkout alone supports the connection test and documentation. For a full rebuild, place the original sample files under `01_datasets/` at the repository root. File names are case-sensitive inside Docker. Use headers and CRLF record separators.
 
 | Relative CSV path | Rows | Transformation rules |
 | --- | ---: | --- |
@@ -78,6 +82,6 @@ Eight amounts are missing and excluded from sums. The 35 financial exceptions re
 
 For the disposable end-to-end test, see [rebuild verification](04_tests/README.md).
 
-## Credits and license
+## Credits and licence
 
-This learning project builds on Baraa Khatib Salkini’s SQL data warehouse project, teaching diagrams and sample data. The implementation adapts the macOS setup, loading procedures, validation and analysis. The supplied PNG illustrations have edited headers. The Markdown diagrams describe the implemented warehouse. The original copyright notice is preserved in the [MIT license](LICENSE).
+This project adapts Baraa Khatib Salkini’s [SQL data warehouse project](https://github.com/DataWithBaraa/sql-data-warehouse-project), sample data and teaching diagrams. See the [MIT licence](LICENSE).
